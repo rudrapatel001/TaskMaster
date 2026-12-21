@@ -1,6 +1,6 @@
 import { Link, Outlet, useMatch } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
-import { KeyboardLayer } from './keyboardLayer'
+import { KeyboardLayer } from './KeyboardLayer'
 import { NotificationBell } from './NotificationBell'
 import { WorkspaceSwitcher } from './WorkspaceSwitcher'
 
