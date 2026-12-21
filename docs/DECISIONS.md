@@ -682,3 +682,18 @@ advisory lock stops two test packages wiping the database under each other.
 The risky code in a repository is the SQL itself: casts, row comparisons, FOR UPDATE locking, soft-deleted rows
 that still hold foreign keys. A mock would return whatever the test tells it to and prove nothing about those.
 Pure logic (reorder, shortcut and filter rules) stays as fast unit tests.
+
+## Concurrency is tested for real, not assumed
+TestTaskNumbersNeverCollideUnderConcurrency has twelve goroutines create tasks in one project at once and
+asserts the numbers are exactly 1..12 with distinct positions. It exercises the project-row lock
+(SELECT ... FOR NO KEY UPDATE) that serialises creation, so removing the lock makes it fail.
+
+## Rules are tested at two levels
+The notification rules have fast unit tests against a fake store (every case in a table), and one integration
+test that runs the real service over the real SQL, including "an unrelated edit does not re-notify the
+assignee". The unit tests find logic mistakes in milliseconds; the integration test proves the two halves fit.
+
+## Soft delete and deleted accounts are tested explicitly
+Hidden tasks still hold foreign keys (they block deleting a column) and still need feed entries; deleted users
+leave "Deleted user" behind instead of erasing comments, feed entries and notifications' authorship. Each of
+those behaviours has a test, because each was a design decision that is easy to break by accident.
