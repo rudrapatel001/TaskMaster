@@ -670,3 +670,15 @@ tasks. The browser debounces typing by 200 ms. A trigram index is the upgrade if
 
 The shortcut layer and the board are far apart in the tree, so "c" fires a window event which the first
 column's add-task box listens for. Decoupled, and the palette's "Add a task" uses the same event.
+
+## Integration tests run the real SQL against a real PostgreSQL
+A separate database (taskmaster_test) is rebuilt from the migration files, so tests see exactly the schema the
+app uses, and every table is emptied before each test. Test data is inserted with plain SQL, not through the
+application code, so a bug there cannot hide in the setup. The tests are skipped without TEST_DATABASE_URL, and
+the harness refuses to run unless the database name ends in _test (it erases everything). A database-wide
+advisory lock stops two test packages wiping the database under each other.
+
+## Why integration tests, not mocks, for the repository layer
+The risky code in a repository is the SQL itself: casts, row comparisons, FOR UPDATE locking, soft-deleted rows
+that still hold foreign keys. A mock would return whatever the test tells it to and prove nothing about those.
+Pure logic (reorder, shortcut and filter rules) stays as fast unit tests.
