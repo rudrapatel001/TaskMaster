@@ -1,4 +1,5 @@
 # TaskMaster
+[![CI](https://github.com/rudrapatel001/TaskMaster/actions/workflows/ci.yml/badge.svg)](https://github.com/rudrapatel001/TaskMaster/actions/workflows/ci.yml)
 
 A Jira-style task and project management tool.
 
